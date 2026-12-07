@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071426">
+  <title>GAB-X MINI GAMES V2</title>
+  <style>
+    :root{--bg:#06101f;--panel:#0b1c32;--panel2:#102641;--line:#1e4165;--blue:#28a8ff;--cyan:#53e1ff;--text:#eaf5ff;--muted:#91a9c2;--danger:#ff627b;--ok:#52e0ae}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#123e69 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+    button,input{font:inherit}button{cursor:pointer;border:1px solid #2674ad;background:linear-gradient(135deg,#1265a7,#123b69);color:white;padding:11px 16px;border-radius:11px;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}
+    input{width:100%;background:#071629;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;outline:none}input:focus{border-color:var(--cyan)}
+    .wrap{max-width:1050px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 22px;border-bottom:1px solid var(--line)}
+    .brand{font-weight:900;letter-spacing:1.5px;font-size:19px}.brand span{color:var(--cyan)}.muted{color:var(--muted)}.hidden{display:none!important}
+    .layout{display:grid;grid-template-columns:1fr 290px;gap:16px;margin-top:18px}.panel,.tile{background:linear-gradient(160deg,#102943,#091a2e);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 12px 35px #0004}
+    h1,h2,h3{margin:0 0 12px}h1{font-size:clamp(25px,5vw,38px)}h2{font-size:20px}.sub{color:var(--muted);margin:0 0 20px}
+    .auth{max-width:440px;margin:7vh auto}.fields{display:grid;gap:11px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.tabs{display:flex;gap:8px;margin-bottom:15px}.tabs button{flex:1;background:#0a1a2c;border-color:var(--line)}.tabs button.active{background:#125b94;border-color:var(--cyan)}
+    .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{padding:16px;cursor:pointer;transition:.2s}.tile:hover{border-color:var(--cyan);transform:translateY(-2px)}.tile p{color:var(--muted);margin:5px 0 0}
+    .stat{background:#07182a;border:1px solid var(--line);padding:12px;border-radius:12px}.stat strong{display:block;font-size:23px;color:var(--cyan)}
+    .gamebox{margin-top:16px;min-height:210px}.gamebox .playarea{background:#061629;border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center;min-height:145px;display:grid;place-items:center}
+    .bigbtn{font-size:18px;min-width:150px;min-height:58px}.target{background:#123f67;border:2px solid var(--cyan);border-radius:16px;width:100%;min-height:130px;font-size:23px}
+    .memorygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,360px)}.memorygrid button{min-height:58px;font-size:22px;padding:5px}.notice{padding:12px;border-radius:11px;background:#102943;border:1px solid var(--line);color:var(--muted);margin-top:12px;font-size:13px}
+    .adminrow{display:flex;gap:8px;margin:10px 0}.adminrow input{min-width:0}.small{font-size:12px;color:var(--muted)}.danger{background:#562238;border-color:#a33b59}.success{color:var(--ok)}.error{color:var(--danger)}
+    footer{padding:25px 0;color:var(--muted);font-size:12px;text-align:center}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.games{grid-template-columns:1fr 1fr}.wrap{padding:14px}.top{align-items:flex-start}.brand{font-size:16px}}
+    @media(max-width:390px){.games{grid-template-columns:1fr}.row{flex-direction:column;align-items:stretch}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">GAB-X <span>MINI GAMES</span> <small class="muted">V2</small></div>
+    <div id="userbar" class="row hidden" style="flex:0 1 auto"><span id="who" class="small"></span><button id="logoutBtn">Chiqish</button></div>
+  </header>
+
+  <section id="authView" class="panel auth">
+    <h1>O‘yin maydoniga xush kelibsiz</h1>
+    <p class="sub">Hisobingizga kiring yoki yangi hisob yarating.</p>
+    <div class="tabs"><button id="loginTab" class="active">Kirish</button><button id="registerTab">Ro‘yxatdan o‘tish</button></div>
+    <form id="authForm" class="fields">
+      <div id="nameWrap" class="hidden"><label class="small">Ismingiz</label><input id="name" maxlength="40" autocomplete="name" placeholder="Ismingiz"></div>
+      <div><label class="small">Email</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
+      <div><label class="small">Parol</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Kamida 6 belgi"></div>
+      <button id="authSubmit" type="submit">Kirish</button>
+    </form>
+    <p id="authMsg" class="small" aria-live="polite"></p>
+    <div class="notice">Hisob Firebase Authentication orqali boshqariladi. Parolingizni hech kimga bermang.</div>
+  </section>
+
+  <main id="appView" class="hidden">
+    <div class="layout">
+      <section>
+        <div class="panel">
+          <h1>O‘yinlar markazi</h1>
+          <p class="sub">Mahoratni sinang, natijangizni yaxshilang.</p>
+          <div class="row">
+            <div class="stat"><span class="small">Hisob</span><strong id="profileName">—</strong></div>
+            <div class="stat"><span class="small">Shaxsiy rekordlar</span><strong id="recordCount">0</strong></div>
+          </div>
+        </div>
+        <div class="games" style="margin-top:14px">
+          <div class="tile" data-game="reaction"><h2>Reaksiya</h2><p>Signal chiqqanda imkon qadar tez bosing.</p></div>
+          <div class="tile" data-game="memory"><h2>Xotira</h2><p>Yashirilgan kataklarni eslab toping.</p></div>
+          <div class="tile" data-game="math"><h2>Matematika</h2><p>Vaqt ichida misollarni yeching.</p></div>
+          <div class="tile" data-game="sequence"><h2>Ketma-ketlik</h2><p>Sonlar qatoridagi qonuniyatni toping.</p></div>
+        </div>
+        <section id="gamePanel" class="panel gamebox hidden">
+          <div class="row"><h2 id="gameTitle">O‘yin</h2><button id="closeGame" class="danger" style="flex:0 0 auto">Yopish</button></div>
+          <div id="playArea" class="playarea"></div>
+          <p id="gameMsg" class="small" aria-live="polite"></p>
+        </section>
+      </section>
+      <aside>
+        <div class="panel">
+          <h2>Profil</h2><p id="emailLabel" class="small"></p>
+          <div class="stat"><span class="small">Qurilmadagi o‘yin natijalari</span><strong id="totalScore">0</strong></div>
+          <p class="small">Natijalar hozircha ushbu qurilmada saqlanadi.</p>
+        </div>
+        <div id="adminPanel" class="panel hidden" style="margin-top:14px">
+          <h2>CEO boshqaruvi</h2>
+          <p class="small">Adminni UID orqali tayinlang. UIDni Firebase Authentication → Users bo‘limidan oling.</p>
+          <div class="adminrow"><input id="adminUid" placeholder="Foydalanuvchi UID"><button id="addAdmin">Tayinlash</button></div>
+          <div id="adminMsg" class="small"></div>
+          <div id="adminList" class="small"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer>GAB-X MINI GAMES V2 · Virtual hisob-kitob va pul tikish mavjud emas.</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBMzBEuCMaEMkpOGjUNkQdKnxs7ycllpz8",
+  authDomain: "gab-x-mini.firebaseapp.com",
+  projectId: "gab-x-mini",
+  storageBucket: "gab-x-mini.firebasestorage.app",
+  messagingSenderId: "305681683510",
+  appId: "1:305681683510:web:b2e8bd917fa40e51477497",
+  measurementId: "G-R14D1G0YGE"
+};
+const CEO_UID = "j3FlV0vamTUydQl8jPLfSMYu6ny2";
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let mode = "login", currentUser = null, isCEO = false, isAdmin = false;
+let localStats = JSON.parse(localStorage.getItem("gabx_mini_stats") || '{"total":0,"records":{}}');
+const $ = id => document.getElementById(id);
+const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
+function msg(id, text, cls="") { $(id).textContent=text; $(id).className=cls; }
+function setMode(next){mode=next;$("loginTab").classList.toggle("active",mode==="login");$("registerTab").classList.toggle("active",mode==="register");show("nameWrap",mode==="register");$("authSubmit").textContent=mode==="login"?"Kirish":"Hisob yaratish";$("password").autocomplete=mode==="login"?"current-password":"new-password";msg("authMsg","");}
+$("loginTab").onclick=()=>setMode("login"); $("registerTab").onclick=()=>setMode("register");
+$("authForm").onsubmit=async e=>{
+ e.preventDefault(); msg("authMsg","Tekshirilmoqda...");
+ const email=$("email").value.trim(), password=$("password").value;
+ try{
+  if(mode==="register"){
+   const name=$("name").value.trim(); if(!name) throw new Error("Ismingizni kiriting.");
+   const cred=await auth.createUserWithEmailAndPassword(email,password);
+   await db.collection("users").doc(cred.user.uid).set({uid:cred.user.uid,displayName:name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }else{await auth.signInWithEmailAndPassword(email,password);}
+ }catch(err){msg("authMsg",friendlyError(err),"error");}
+};
+function friendlyError(e){const map={"auth/email-already-in-use":"Bu email avval ro‘yxatdan o‘tgan.","auth/invalid-email":"Email noto‘g‘ri.","auth/weak-password":"Parol kamida 6 belgidan iborat bo‘lsin.","auth/user-not-found":"Bunday hisob topilmadi.","auth/wrong-password":"Parol noto‘g‘ri.","auth/invalid-credential":"Email yoki parol noto‘g‘ri.","permission-denied":"Firestore ruxsati rad etildi. Rules qoidalarini tekshiring."};return map[e.code]||e.message||"Xatolik yuz berdi.";}
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ if(!user){show("authView");show("appView",false);show("userbar",false);return;}
+ try{
+  const ref=db.collection("users").doc(user.uid); let snap=await ref.get();
+  if(!snap.exists){await ref.set({uid:user.uid,displayName:(user.email||"Foydalanuvchi").split("@")[0].slice(0,40),createdAt:firebase.firestore.FieldValue.serverTimestamp()});snap=await ref.get();}
+  const profile=snap.data();
+  isCEO=user.uid===CEO_UID; isAdmin=isCEO;
+  if(!isCEO){try{const a=await db.collection("admins").doc(user.uid).get();isAdmin=a.exists;}catch(_){isAdmin=false;}}
+  show("authView",false);show("appView");show("userbar");
+  $("who").textContent=user.email; $("profileName").textContent=profile.displayName||"Foydalanuvchi"; $("emailLabel").textContent=user.email;
+  show("adminPanel",isCEO); renderStats();
+  if(isCEO) loadAdmins();
+ }catch(err){await auth.signOut();show("authView");msg("authMsg","Profilni yuklab bo‘lmadi: "+friendlyError(err),"error");}
+});
+$("logoutBtn").onclick=()=>auth.signOut();
+function renderStats(){ $("totalScore").textContent=localStats.total||0; $("recordCount").textContent=Object.keys(localStats.records||{}).length;}
+function saveResult(game,score){localStats.total=(localStats.total||0)+score;localStats.records[game]=Math.max(localStats.records[game]||0,score);localStorage.setItem("gabx_mini_stats",JSON.stringify(localStats));renderStats();}
+async function loadAdmins(){
+ try{const s=await db.collection("admins").get();$("adminList").innerHTML="<b>Admin UIDlari</b><br>"+(s.empty?"Hozircha admin yo‘q.":s.docs.map(d=>`<div class="adminrow"><span>${escapeHtml(d.id)}</span><button class="danger" data-remove="${escapeHtml(d.id)}">Bekor qilish</button></div>`).join(""));$("adminList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removeAdmin(b.dataset.remove));}
+ catch(e){msg("adminMsg","Adminlar ro‘yxatini yuklab bo‘lmadi: "+friendlyError(e),"error");}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("addAdmin").onclick=async()=>{
+ const uid=$("adminUid").value.trim(); if(!uid){msg("adminMsg","UID kiriting.","error");return;}
+ if(uid===CEO_UID){msg("adminMsg","CEO alohida rolga ega.","error");return;}
+ try{await db.collection("admins").doc(uid).set({uid,role:"admin",createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("adminUid").value="";msg("adminMsg","Admin tayinlandi.","success");loadAdmins();}
+ catch(e){msg("adminMsg","Tayinlash amalga oshmadi: "+friendlyError(e),"error");}
+};
+async function removeAdmin(uid){if(!confirm("Ushbu admin vakolatini bekor qilasizmi?"))return;try{await db.collection("admins").doc(uid).delete();loadAdmins();}catch(e){msg("adminMsg",friendlyError(e),"error");}}
+document.querySelectorAll("[data-game]").forEach(t=>t.onclick=()=>startGame(t.dataset.game));
+$("closeGame").onclick=()=>show("gamePanel",false);
+function startGame(game){show("gamePanel");$("gameMsg").textContent="";const area=$("playArea");area.innerHTML="";const titles={reaction:"Reaksiya sinovi",memory:"Xotira sinovi",math:"Matematika sinovi",sequence:"Ketma-ketlik sinovi"};$("gameTitle").textContent=titles[game];({reaction:reactionGame,memory:memoryGame,math:mathGame,sequence:sequenceGame}[game])();}
+function finish(game,score,text){saveResult(game,score);$("gameMsg").textContent=text+" Natija qurilmangizda saqlandi.";}
+function reactionGame(){
+ const a=$("playArea");let start=0,timer=null,ready=false,done=false;
+ a.innerHTML='<div><p id="reactText">Tayyormisiz? Boshlashni bosing.</p><button class="bigbtn" id="reactBtn">Boshlash</button></div>';
+ $("reactBtn").onclick=()=>{if(!ready&&!done){ready=true;$("reactBtn").disabled=true;$("reactText").textContent="Signalni kuting...";timer=setTimeout(()=>{start=performance.now();$("reactBtn").disabled=false;$("reactBtn").textContent="HOZIR BOSING";$("reactBtn").style.background="#087c65";},1200+Math.random()*2800);}else if(ready&&start){const ms=Math.round(performance.now()-start);done=true;const score=Math.max(0,1000-ms);$("reactText").textContent=ms+" ms";$("reactBtn").disabled=true;finish("reaction",score,"Reaksiya vaqti: "+ms+" ms. Ball: "+score+".");}};
+ $("reactBtn").addEventListener("click",()=>{if(ready&&!start&&timer){clearTimeout(timer);done=true;$("reactText").textContent="Juda erta bosdingiz. Qayta urinib ko‘ring."; $("reactBtn").disabled=true;finish("reaction",0,"Erta bosish.");}});
+}
+function memoryGame(){
+ const a=$("playArea");let nums=[],chosen=[],locked=true,score=0;
+ a.innerHTML='<div><p id="memText">Tugmani bosing va kataklar tartibini eslab qoling.</p><button id="memStart">Boshlash</button><div id="memGrid" class="memorygrid" style="margin:14px auto"></div></div>';
+ $("memStart").onclick=()=>{score=0;chosen=[];nums=[...Array(8)].map((_,i)=>i+1).sort(()=>Math.random()-.5).slice(0,4);const grid=$("memGrid");grid.innerHTML="";for(let i=0;i<8;i++){const b=document.createElement("button");b.textContent=nums.includes(i+1)?i+1:"?";b.dataset.n=i+1;grid.appendChild(b);} $("memText").textContent="Yashirish uchun 2 soniya kuting...";setTimeout(()=>{[...grid.children].forEach(b=>b.textContent="?");locked=false;$("memText").textContent="Oldin ko‘rsatilgan 4 ta raqamni toping.";},2000);};
+ $("memGrid").onclick=e=>{const b=e.target.closest("button");if(!b||locked||b.disabled)return;const n=Number(b.dataset.n);if(nums.includes(n)){b.textContent=n;b.disabled=true;score+=25;if(score===100){locked=true;finish("memory",score,"Ajoyib! Barcha raqamlarni topdingiz.");}}else{b.disabled=true;b.textContent="×";}};
+}
+function mathGame(){
+ const a=$("playArea");let q=0,score=0,answer=0,ended=false;
+ a.innerHTML='<div><p id="mathQ">10 ta misolni yeching.</p><form id="mathForm" class="row"><input id="mathAnswer" type="number" inputmode="numeric" placeholder="Javob" required><button>Tekshirish</button></form><p id="mathProgress">0 / 10</p></div>';
+ function next(){if(q>=10){ended=true;finish("math",score,"To‘g‘ri javoblar: "+score/10+" / 10. Ball: "+score+".");$("mathQ").textContent="Tugadi!";return;}let x=1+Math.floor(Math.random()*20),y=1+Math.floor(Math.random()*20);answer=x+y;$("mathQ").textContent=x+" + "+y+" = ?";$("mathProgress").textContent=q+" / 10";}
+ $("mathForm").onsubmit=e=>{e.preventDefault();if(ended)return;const v=Number($("mathAnswer").value);if(v===answer)score+=10;q++;$("mathAnswer").value="";next();};next();
+}
+function sequenceGame(){
+ const a=$("playArea");const start=2+Math.floor(Math.random()*8),step=2+Math.floor(Math.random()*6),missing=start+step*3;
+ a.innerHTML=`<div><p>Ketma-ketlikni davom ettiring:</p><h2>${start}, ${start+step}, ${start+step*2}, ?, ${start+step*4}</h2><form id="seqForm" class="row"><input id="seqAnswer" type="number" placeholder="Yetishmayotgan son" required><button>Tekshirish</button></form></div>`;
+ $("seqForm").onsubmit=e=>{e.preventDefault();const ok=Number($("seqAnswer").value)===missing;finish("sequence",ok?100:0,ok?"To‘g‘ri javob!":"To‘g‘ri javob: "+missing+".");$("seqForm").querySelector("button").disabled=true;};
+}
+</script>
+</body>
+                                                                                                     </html>
